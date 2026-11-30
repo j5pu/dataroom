@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dataroom",
+  "main": "src/index.tsx",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "dataroom.mnopi.com", "custom_domain": true }],
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dataroom", "database_id": "ac2df4e4-d412-41ee-80fb-22d17324841a", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "dataroom" }],
+  "vars": {
+    "APP_URL": "https://dataroom.mnopi.com",
+    "ADMIN_EMAILS": "jose@mnopi.com",
+    "MAIL_FROM": "mnopi dataroom <dataroom@mnopi.com>"
+  },
+  "observability": { "enabled": true }
+}

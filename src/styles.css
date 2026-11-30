@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+@source "./";
+
+/* Tokens copiados de mnopi.com (repo j5pu/fatilum, src/app/[locale]/globals.css) */
+@theme {
+  --color-primary: #fff;
+  --color-primaryDark: rgba(255, 255, 255, 0.7);
+  --color-secondary: #6de4e8;
+  --color-line: #3f3e45;
+
+  --background-image-radialBlack: linear-gradient(225.95deg, #ffffff 0%, #6d6d6d 0%, #11101d 91.61%);
+  --background-image-blueRadial: linear-gradient(90deg, #6de4e8 0%, rgba(0, 178, 218, 0.6) 95.83%);
+  --background-image-blueLight: linear-gradient(90deg, #6de4e8 0%, rgba(255, 255, 255, 0.86) 95.83%);
+}
+
+html { scroll-behavior: smooth; }
+body { background-color: #000; color: #fff; margin-top: 0; }
+::selection { background: #6de4e8; color: #000; }
+
+.degradedBlue { background-clip: text; -webkit-background-clip: text; color: transparent; padding: 5px 0; }
+
+@layer components {
+  .btn { @apply inline-block px-4 py-2 rounded-md bg-blueRadial text-primary font-semibold hover:opacity-90 cursor-pointer disabled:opacity-50; }
+  .btn-ghost { @apply inline-block px-3 py-1.5 rounded-md border border-line text-primary hover:border-secondary hover:text-secondary cursor-pointer; }
+  .btn-danger { @apply inline-block px-3 py-1.5 rounded-md border border-red-500/60 text-red-300 hover:bg-red-500/10 cursor-pointer; }
+  .input { @apply w-full px-4 py-2 bg-transparent text-primary rounded-lg border border-line focus:outline-none focus:border-secondary; }
+  .card { @apply bg-black border border-line rounded-2xl p-6; }
+  .label { @apply block text-sm text-primaryDark mb-1; }
+}
