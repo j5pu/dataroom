@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib'
 
-// Marca de agua por inversor, aplicada al servir el fichero. En R2 solo hay una copia, sin marcar.
+// Marca de agua por inversor, aplicada al servir el fichero. En KV solo hay una copia, sin marcar.
 export async function watermarkPdf(bytes: ArrayBuffer, text: string): Promise<Uint8Array> {
   const safe = text.replace(/[^\x20-\x7e]/g, '?') // Helvetica estándar: solo WinAnsi
   const pdf = await PDFDocument.load(bytes, { updateMetadata: false })

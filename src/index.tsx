@@ -9,6 +9,7 @@ import { AdminHome, AdminOperation, Confirm, Home, Login, Message, OperationView
 import { watermarkPdf } from './watermark'
 
 const SESSION_COOKIE = 'dr_session'
+const MAX_FILE = 25 * 1024 * 1024 // límite de un valor de Workers KV
 const app = new Hono<Env>()
 
 app.use(
@@ -184,8 +185,8 @@ app.get('/f/:id', async (c) => {
   const doc = await c.env.DB.prepare('SELECT * FROM documents WHERE id = ?').bind(c.req.param('id')).first<Doc>()
   if (!doc) return c.html(<Message ctx={ctx(c)} title="404" text={t.notFound} />, 404)
   if (!(await canAccess(c, doc.operation_id))) return c.html(<Message ctx={ctx(c)} title="403" text={t.forbidden} />, 403)
-  const obj = await c.env.FILES.get(`${doc.operation_id}/${doc.id}`)
-  if (!obj) return c.html(<Message ctx={ctx(c)} title="404" text={t.notFound} />, 404)
+  const key = `${doc.operation_id}/${doc.id}`
+  const pdf = isPdf(doc.content_type, doc.filename)
 
   const inline = c.req.query('inline') === '1' && isPdf(doc.content_type, doc.filename)
   const headers: Record<string, string> = {
@@ -196,10 +197,12 @@ app.get('/f/:id', async (c) => {
   }
   const action = inline ? 'view' : 'download'
 
-  if (isPdf(doc.content_type, doc.filename)) {
+  if (pdf) {
+    const bytes = await c.env.FILES.get(key, 'arrayBuffer')
+    if (!bytes) return c.html(<Message ctx={ctx(c)} title="404" text={t.notFound} />, 404)
     const stamp = `${user.email} | ${now().slice(0, 16).replace('T', ' ')} UTC | Confidencial`
     try {
-      const marked = await watermarkPdf(await obj.arrayBuffer(), stamp)
+      const marked = await watermarkPdf(bytes, stamp)
       await logEvent(c, action, { op: doc.operation_id, doc: doc.id })
       return new Response(marked, { headers: { ...headers, 'Content-Type': 'application/pdf' } })
     } catch (err) {
@@ -208,8 +211,10 @@ app.get('/f/:id', async (c) => {
       return c.html(<Message ctx={ctx(c)} title="Error" text={t.watermarkError} />, 500)
     }
   }
+  const stream = await c.env.FILES.get(key, 'stream')
+  if (!stream) return c.html(<Message ctx={ctx(c)} title="404" text={t.notFound} />, 404)
   await logEvent(c, action, { op: doc.operation_id, doc: doc.id })
-  return new Response(obj.body, { headers })
+  return new Response(stream, { headers })
 })
 
 /* ---------- Admin ---------- */
@@ -255,7 +260,7 @@ admin.get('/o/:id', async (c) => {
   return c.html(<AdminOperation ctx={ctx(c)} op={op} docs={docs.results} investors={investors.results} events={events.results} notice={c.req.query('ok')} />)
 })
 
-// Subida nueva: el cuerpo del PUT es el fichero, en streaming directo a R2.
+// Subida nueva: el cuerpo del PUT es el fichero, en streaming directo a KV.
 admin.put('/o/:id/docs', async (c) => {
   const opId = c.req.param('id')
   const op = await c.env.DB.prepare('SELECT id FROM operations WHERE id = ?').bind(opId).first()
@@ -264,9 +269,10 @@ admin.put('/o/:id/docs', async (c) => {
   const filename = (q.filename ?? '').trim()
   const size = Number(c.req.header('content-length') ?? 0)
   if (!filename || !size || !c.req.raw.body) return c.text('Falta el fichero', 400)
+  if (size > MAX_FILE) return c.text('El fichero pasa de 25 MiB, el máximo de Workers KV', 413)
   const contentType = c.req.header('content-type') || 'application/octet-stream'
   const id = crypto.randomUUID()
-  await c.env.FILES.put(`${opId}/${id}`, c.req.raw.body, { httpMetadata: { contentType } })
+  await c.env.FILES.put(`${opId}/${id}`, c.req.raw.body)
   const title = (q.title ?? '').trim() || filename.replace(/\.[^.]+$/, '')
   await c.env.DB.prepare('INSERT INTO documents (id, operation_id, folder, title, filename, content_type, size, updated_at) VALUES (?,?,?,?,?,?,?,?)')
     .bind(id, opId, (q.folder ?? '').trim(), title, filename, contentType, size, now())
@@ -275,7 +281,7 @@ admin.put('/o/:id/docs', async (c) => {
   return c.text('ok')
 })
 
-// Sustituir el fichero de un documento: mismo objeto en R2, todos los inversores ven el nuevo.
+// Sustituir el fichero de un documento: misma clave en KV, todos los inversores ven el nuevo.
 admin.put('/docs/:id/content', async (c) => {
   const doc = await c.env.DB.prepare('SELECT * FROM documents WHERE id = ?').bind(c.req.param('id')).first<Doc>()
   if (!doc) return c.text('Documento no encontrado', 404)
@@ -283,8 +289,9 @@ admin.put('/docs/:id/content', async (c) => {
   const filename = (q.filename ?? '').trim()
   const size = Number(c.req.header('content-length') ?? 0)
   if (!filename || !size || !c.req.raw.body) return c.text('Falta el fichero', 400)
+  if (size > MAX_FILE) return c.text('El fichero pasa de 25 MiB, el máximo de Workers KV', 413)
   const contentType = c.req.header('content-type') || 'application/octet-stream'
-  await c.env.FILES.put(`${doc.operation_id}/${doc.id}`, c.req.raw.body, { httpMetadata: { contentType } })
+  await c.env.FILES.put(`${doc.operation_id}/${doc.id}`, c.req.raw.body)
   await c.env.DB.prepare('UPDATE documents SET title = ?, folder = ?, filename = ?, content_type = ?, size = ?, updated_at = ? WHERE id = ?')
     .bind((q.title ?? doc.title).trim() || doc.title, (q.folder ?? doc.folder).trim(), filename, contentType, size, now(), doc.id)
     .run()

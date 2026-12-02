@@ -6,7 +6,7 @@ CREATE TABLE operations (
   created_at TEXT NOT NULL
 );
 
--- Un documento existe una sola vez por operación; su fichero vive en R2 bajo "{operation_id}/{id}".
+-- Un documento existe una sola vez por operación; su fichero vive en Workers KV bajo la clave "{operation_id}/{id}".
 -- Sustituir un documento sobrescribe ese mismo objeto: no hay versiones.
 CREATE TABLE documents (
   id TEXT PRIMARY KEY,

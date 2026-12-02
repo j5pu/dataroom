@@ -1,5 +1,5 @@
 // Subida de ficheros del panel admin: el fichero va como cuerpo de un PUT y el Worker
-// lo pasa en streaming a R2 (sin parsear multipart, para no gastar CPU).
+// lo pasa en streaming a Workers KV (sin parsear multipart, para no gastar CPU).
 for (const form of document.querySelectorAll('form[data-upload]')) {
   form.addEventListener('submit', async (e) => {
     const input = form.querySelector('input[type=file]')

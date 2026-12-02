@@ -9,7 +9,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "dataroom", "database_id": "ac2df4e4-d412-41ee-80fb-22d17324841a", "migrations_dir": "migrations" }
   ],
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "dataroom" }],
+  "kv_namespaces": [{ "binding": "FILES", "id": "35ab1b1f586144af85d71ea5c7ec6c35" }],
   "vars": {
     "APP_URL": "https://dataroom.mnopi.com",
     "ADMIN_EMAILS": "jose@mnopi.com",

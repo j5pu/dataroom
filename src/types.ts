@@ -2,7 +2,7 @@ import type { Lang } from './i18n'
 
 export type Bindings = {
   DB: D1Database
-  FILES: R2Bucket
+  FILES: KVNamespace // ficheros: clave "{operación}/{id}", máx. 25 MiB por fichero
   ASSETS: Fetcher
   APP_URL: string
   ADMIN_EMAILS: string // separados por comas
