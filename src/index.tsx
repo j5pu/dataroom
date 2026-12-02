@@ -352,6 +352,13 @@ admin.post('/o/:id/grants/:inv/revoke', async (c) => {
 
 app.route('/admin', admin)
 
+// Solo en pruebas: último correo enviado a un email (buzón falso). En producción responde 404.
+app.get('/__test/outbox/:email', async (c) => {
+  if (c.env.E2E !== '1' || !c.env.TEST_OUTBOX) return c.notFound()
+  const mail = await c.env.TEST_OUTBOX.get(`mail:${normEmail(c.req.param('email'))}`)
+  return mail ? c.body(mail, 200, { 'Content-Type': 'application/json' }) : c.notFound()
+})
+
 app.notFound((c) => c.html(<Message ctx={ctx(c)} title="404" text={dicts[c.get('lang')].notFound} />, 404))
 
 export default app

@@ -1,14 +1,19 @@
 {
   "name": "dataroom",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Data room de mnopi para inversores (Cloudflare Workers + Hono + D1 + R2)",
   "scripts": {
     "css": "tailwindcss -i src/styles.css -o public/app.css --minify",
     "dev": "npm run css && wrangler dev",
-    "deploy": "npm run css && wrangler deploy",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:server": "node -e \"require('fs').rmSync('.wrangler/e2e',{recursive:true,force:true})\" && npm run css && wrangler d1 migrations apply dataroom-test --local --env test --persist-to .wrangler/e2e && wrangler dev --env test --port 8787 --persist-to .wrangler/e2e",
+    "check": "npm run typecheck && npm test && npm run e2e",
+    "smoke": "node scripts/smoke.mjs",
+    "deploy": "npm run css && wrangler d1 migrations apply dataroom --remote && wrangler deploy",
     "db:migrate": "wrangler d1 migrations apply dataroom --remote",
     "db:migrate:local": "wrangler d1 migrations apply dataroom --local"
   },
@@ -17,10 +22,17 @@
     "pdf-lib": "1.17.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/vitest-plugin": "^1.10.2",
     "@cloudflare/workers-types": "5.20261129.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/cli": "4.3.5",
+    "@vitest/runner": "^4.1.12",
+    "@vitest/snapshot": "^4.1.12",
+    "pdfjs-dist": "^6.5.438",
     "tailwindcss": "4.3.5",
     "typescript": "^5.9.0",
+    "vitest": "^4.1.12",
     "wrangler": "4.169.1"
   }
 }

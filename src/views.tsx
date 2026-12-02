@@ -39,7 +39,7 @@ export function Layout({ ctx, title, children }: { ctx: Ctx; title?: string; chi
         <footer class="w-full max-w-5xl p-6 mx-auto mt-16">
           <div class="border-line border my-8" />
           <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
-            <span>© {new Date().getFullYear()} fatilum OÜ</span>
+            <span>© <time>{new Date().getFullYear()}</time> fatilum OÜ</span>
             <div class="flex gap-6">
               <a href={`https://mnopi.com/${lang}/privacy`} class="hover:text-gray-300">{t.privacy}</a>
               <a href={`https://mnopi.com/${lang}/legal`} class="hover:text-gray-300">{t.legal}</a>
@@ -145,7 +145,7 @@ export function OperationView({ ctx, op, docs }: { ctx: Ctx; op: Operation; docs
                 <div>
                   <div class="font-semibold">{d.title}</div>
                   <div class="text-sm text-primaryDark">
-                    {d.filename} · {fmtSize(d.size)} · {t.updated} {fmtDate(d.updated_at)} UTC
+                    {d.filename} · {fmtSize(d.size)} · {t.updated} <time>{fmtDate(d.updated_at)} UTC</time>
                   </div>
                 </div>
                 <div class="flex gap-3 shrink-0">
@@ -202,9 +202,9 @@ export function AdminOperation({
       <section class="mb-12">
         <h2 class="text-2xl font-semibold mb-4">Documentos</h2>
         <form class="card flex flex-col md:flex-row md:items-end gap-3 mb-6" data-upload={`/admin/o/${op.id}/docs`} data-busy="Subiendo…">
-          <div class="flex-1"><label class="label">Fichero</label><input class="input" type="file" name="file" required /></div>
-          <div class="flex-1"><label class="label">Título (opcional)</label><input class="input" name="title" /></div>
-          <div class="flex-1"><label class="label">Carpeta</label><input class="input" name="folder" list="folders" placeholder="Presentaciones" /></div>
+          <div class="flex-1"><label class="block"><span class="label">Fichero</span><input class="input" type="file" name="file" required /></label></div>
+          <div class="flex-1"><label class="block"><span class="label">Título (opcional)</span><input class="input" name="title" /></label></div>
+          <div class="flex-1"><label class="block"><span class="label">Carpeta</span><input class="input" name="folder" list="folders" placeholder="Presentaciones" /></label></div>
           <button class="btn">Subir</button>
           <p class="upload-msg text-sm text-red-300 hidden" />
         </form>
@@ -214,16 +214,16 @@ export function AdminOperation({
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
                   <div class="font-semibold">{d.folder ? `${d.folder} / ` : ''}{d.title}</div>
-                  <div class="text-sm text-primaryDark">{d.filename} · {fmtSize(d.size)} · {fmtDate(d.updated_at)} UTC</div>
+                  <div class="text-sm text-primaryDark">{d.filename} · {fmtSize(d.size)} · <time>{fmtDate(d.updated_at)} UTC</time></div>
                 </div>
                 <div class="flex gap-3 shrink-0">
                   <a class="btn-ghost" href={`/f/${d.id}`}>Descargar (con tu marca)</a>
                   <details>
                     <summary class="btn-ghost list-none">Editar / sustituir</summary>
                     <form class="card mt-2 flex flex-col gap-3 w-80" method="post" action={`/admin/docs/${d.id}`} data-upload={`/admin/docs/${d.id}/content`} data-optional="1" data-busy="Subiendo…">
-                      <label class="label">Título</label><input class="input" name="title" value={d.title} required />
-                      <label class="label">Carpeta</label><input class="input" name="folder" value={d.folder} list="folders" />
-                      <label class="label">Nuevo fichero (sustituye al actual para todos)</label><input class="input" type="file" name="file" />
+                      <label class="block"><span class="label">Título</span><input class="input" name="title" value={d.title} required /></label>
+                      <label class="block"><span class="label">Carpeta</span><input class="input" name="folder" value={d.folder} list="folders" /></label>
+                      <label class="block"><span class="label">Nuevo fichero (sustituye al actual para todos)</span><input class="input" type="file" name="file" /></label>
                       <button class="btn">Guardar</button>
                       <p class="upload-msg text-sm text-red-300 hidden" />
                     </form>
@@ -245,9 +245,9 @@ export function AdminOperation({
       <section class="mb-12">
         <h2 class="text-2xl font-semibold mb-4">Inversores con acceso</h2>
         <form method="post" action={`/admin/o/${op.id}/grants`} class="card flex flex-col md:flex-row md:items-end gap-3 mb-6">
-          <div class="flex-1"><label class="label">Email</label><input class="input" name="email" type="email" required /></div>
-          <div class="flex-1"><label class="label">Nombre</label><input class="input" name="name" /></div>
-          <div class="flex-1"><label class="label">Firma</label><input class="input" name="firm" /></div>
+          <div class="flex-1"><label class="block"><span class="label">Email</span><input class="input" name="email" type="email" required /></label></div>
+          <div class="flex-1"><label class="block"><span class="label">Nombre</span><input class="input" name="name" /></label></div>
+          <div class="flex-1"><label class="block"><span class="label">Firma</span><input class="input" name="firm" /></label></div>
           <button class="btn">Dar acceso</button>
         </form>
         <ul class="divide-y divide-line border border-line rounded-2xl">
@@ -256,7 +256,7 @@ export function AdminOperation({
               <div>
                 <div class="font-semibold">{i.email}</div>
                 <div class="text-sm text-primaryDark">
-                  {[i.name, i.firm].filter(Boolean).join(' · ') || 'Sin nombre'} · acceso desde {fmtDate(i.granted_at)} · última actividad {i.last_at ? fmtDate(i.last_at) : 'nunca'}
+                  {[i.name, i.firm].filter(Boolean).join(' · ') || 'Sin nombre'} · acceso desde <time>{fmtDate(i.granted_at)}</time> · última actividad <time>{i.last_at ? fmtDate(i.last_at) : 'nunca'}</time>
                 </div>
               </div>
               <form method="post" action={`/admin/o/${op.id}/grants/${i.id}/revoke`}>
@@ -278,7 +278,7 @@ export function AdminOperation({
             <tbody class="divide-y divide-line">
               {events.map((e) => (
                 <tr>
-                  <td class="p-3 whitespace-nowrap">{fmtDate(e.at)}</td>
+                  <td class="p-3 whitespace-nowrap"><time>{fmtDate(e.at)}</time></td>
                   <td class="p-3">{e.email}</td>
                   <td class="p-3">{e.action}{e.detail ? ` (${e.detail})` : ''}</td>
                   <td class="p-3">{docs.find((d) => d.id === e.document_id)?.title ?? e.document_id ?? ''}</td>

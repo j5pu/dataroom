@@ -8,6 +8,8 @@ export type Bindings = {
   ADMIN_EMAILS: string // separados por comas
   MAIL_FROM: string
   RESEND_API_KEY: string // secreto: wrangler secret put RESEND_API_KEY
+  E2E?: string // "1" solo en el entorno de pruebas
+  TEST_OUTBOX?: KVNamespace // solo en el entorno de pruebas: buzón falso
 }
 
 export type User = { email: string; isAdmin: boolean }

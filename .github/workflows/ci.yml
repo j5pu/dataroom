@@ -1,0 +1,51 @@
+# Pruebas en cada push y pull request (y desde deploy.yml antes de desplegar).
+# Si en main se generan capturas de referencia nuevas (regresión visual), se guardan en el repo.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        run: npm run typecheck
+      - name: Lógica y seguridad (Vitest en el motor de Workers)
+        run: npm test
+      - name: Navegador para Playwright
+        run: npx playwright install --with-deps chromium
+      - name: UI de principio a fin, accesibilidad y regresión visual (Playwright)
+        run: npm run e2e
+      - name: Guardar capturas de referencia nuevas
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -n "$(git status --porcelain e2e/__screenshots__)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add e2e/__screenshots__
+            git commit -m "Capturas de referencia de la regresión visual [skip ci]"
+            git push
+          fi
+      - name: Informe de Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 14
